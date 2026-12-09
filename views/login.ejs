@@ -3,125 +3,394 @@
 
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Login - Waver</title>
 
     <link rel="stylesheet" href="/css/style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
 
     <style>
-        .login-box {
-            width: 350px;
-            margin: 80px auto;
-            background: white;
-            padding: 30px;
-            border-radius: 12px;
-            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+        :root {
+            --wv-navy: #0e1a3b;
+            --wv-navy-2: #16275a;
+            --wv-red: #e5383b;
+            --wv-red-dark: #c92a2d;
+            --wv-blue: #2b59c3;
+            --wv-ink: #101828;
+            --wv-muted: #5b6475;
+            --wv-line: #e3e7ef;
+            --wv-surface: #ffffff;
+            --wv-page: #f3f5fa;
         }
 
-        .login-box h1 {
-            text-align: center;
-            margin-bottom: 20px;
+        body.wv {
+            margin: 0;
+            min-height: 100vh;
+            background: var(--wv-page);
+            color: var(--wv-ink);
+            font-family: "DM Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+            display: block;
+        }
+        body.wv *, body.wv *::before, body.wv *::after { box-sizing: border-box; }
+
+        /* ---------- header ---------- */
+        .wv-header {
+            position: absolute;
+            inset: 0 0 auto 0;
+            z-index: 5;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 22px clamp(20px, 4vw, 56px);
+        }
+        .wv-logo { height: 42px; width: auto; display: block; }
+        .wv-links { display: flex; align-items: center; gap: 6px; }
+        .wv-links a, .wv-links span {
+            color: #fff;
+            text-decoration: none;
+            font-size: 15px;
+            font-weight: 500;
+            padding: 9px 16px;
+            border-radius: 999px;
+            transition: background .2s;
+        }
+        .wv-links a:hover { background: rgba(255,255,255,.14); }
+        .wv-links .wv-current { background: rgba(255,255,255,.18); }
+
+        /* ---------- layout ---------- */
+        .wv-shell {
+            min-height: 100vh;
+            display: grid;
+            grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
         }
 
-        .login-box input {
+        /* ---------- brand side ---------- */
+        .wv-brand {
+            position: relative;
+            overflow: hidden;
+            background:
+                radial-gradient(60% 50% at 25% 85%, rgba(43,89,195,.55), transparent 70%),
+                radial-gradient(45% 40% at 85% 10%, rgba(229,56,59,.28), transparent 70%),
+                var(--wv-navy);
+            color: #fff;
+            display: flex;
+            align-items: center;
+            padding: 120px clamp(28px, 6vw, 96px) 72px;
+        }
+        .wv-brand-inner {
+            display: flex;
+            align-items: center;
+            gap: clamp(28px, 5vw, 72px);
+            max-width: 640px;
+        }
+        .wv-copy h1 {
+            font-family: "Bricolage Grotesque", "DM Sans", sans-serif;
+            font-weight: 800;
+            font-size: clamp(40px, 5.2vw, 76px);
+            line-height: .98;
+            letter-spacing: -0.03em;
+            margin: 0 0 22px;
+        }
+        .wv-copy p {
+            font-size: clamp(16px, 1.3vw, 19px);
+            line-height: 1.55;
+            color: rgba(255,255,255,.74);
+            margin: 0;
+            max-width: 30ch;
+        }
+
+        /* barber pole: the one memorable element */
+        .wv-pole {
+            flex: none;
+            position: relative;
+            width: 92px;
+            height: clamp(340px, 52vh, 470px);
+            padding: 22px 0;
+            filter: drop-shadow(0 30px 40px rgba(0,0,0,.45));
+        }
+        .wv-pole::before, .wv-pole::after {
+            content: "";
+            position: absolute;
+            left: -6px; right: -6px;
+            height: 24px;
+            border-radius: 10px;
+            background: linear-gradient(90deg, #8a93a8, #f4f6fb 35%, #aab2c5 70%, #6d768b);
+            z-index: 2;
+        }
+        .wv-pole::before { top: 0; }
+        .wv-pole::after { bottom: 0; }
+        .wv-tube {
+            position: relative;
             width: 100%;
-            padding: 12px;
-            margin: 10px 0;
-            border: 1px solid #ddd;
-            border-radius: 8px;
+            height: 100%;
+            overflow: hidden;
+            background: #fff;
+            border-radius: 6px;
+        }
+        .wv-stripes {
+            position: absolute;
+            left: 0; right: 0;
+            top: -140px; bottom: -140px;
+            background: repeating-linear-gradient(
+                -45deg,
+                var(--wv-red) 0 22px,
+                #fff 22px 44px,
+                var(--wv-blue) 44px 66px,
+                #fff 66px 88px);
+            animation: wv-spin 3.2s linear infinite;
+        }
+        .wv-tube::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(90deg,
+                rgba(0,0,0,.34) 0%,
+                rgba(255,255,255,.42) 28%,
+                rgba(255,255,255,0) 52%,
+                rgba(0,0,0,.34) 100%);
+        }
+        @keyframes wv-spin {
+            from { transform: translateY(0); }
+            to   { transform: translateY(-124.45px); }
         }
 
-        .login-box button {
+        /* ---------- form side ---------- */
+        .wv-form-side {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 110px clamp(20px, 4vw, 56px) 60px;
+        }
+        .wv-card {
             width: 100%;
-            padding: 12px;
-            background: black;
-            color: white;
-            border: none;
-            border-radius: 8px;
+            max-width: 430px;
+            background: var(--wv-surface);
+            border: 1px solid var(--wv-line);
+            border-radius: 24px;
+            padding: clamp(26px, 4vw, 40px);
+            box-shadow: 0 1px 2px rgba(16,24,40,.04), 0 24px 60px -20px rgba(14,26,59,.25);
+            animation: wv-rise .6s cubic-bezier(.2,.7,.2,1) both;
+        }
+        @keyframes wv-rise {
+            from { opacity: 0; transform: translateY(18px); }
+            to   { opacity: 1; transform: none; }
+        }
+        .wv-card h2 {
+            font-family: "Bricolage Grotesque", "DM Sans", sans-serif;
+            font-weight: 700;
+            font-size: 30px;
+            letter-spacing: -0.02em;
+            margin: 0 0 6px;
+        }
+        .wv-sub { margin: 0 0 26px; color: var(--wv-muted); font-size: 15px; }
+
+        /* shared control look (scoped so style.css cannot override) */
+        .wv-card button, .wv-card input { font-family: inherit; }
+        .wv-card .wv-btn {
+            width: 100%;
+            height: 50px;
+            border: 0;
+            border-radius: 14px;
+            font-size: 15.5px;
+            font-weight: 700;
             cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            transition: transform .12s, background .2s, box-shadow .2s, border-color .2s;
+        }
+        .wv-card .wv-btn:active { transform: scale(.985); }
+        .wv-card .wv-btn:focus-visible,
+        .wv-card .wv-field input:focus-visible,
+        .wv-alt a:focus-visible,
+        .wv-wa:focus-visible {
+            outline: 3px solid rgba(43,89,195,.45);
+            outline-offset: 2px;
         }
 
-        .login-box button:hover {
-            background: #333;
+        .wv-card .wv-google {
+            background: #fff;
+            color: var(--wv-ink);
+            border: 1.5px solid var(--wv-line);
         }
-    <!--barber-->
-    .barber-btn{
-    display:block;
-    width:100%;
-    text-align:center;
-    padding:12px;
-    background:#28a745;
-    color:white;
-    text-decoration:none;
-    border-radius:8px;
-    margin-top:15px;
-    font-weight:bold;
-}
+        .wv-card .wv-google:hover { border-color: #c5cce0; box-shadow: 0 6px 16px -8px rgba(16,24,40,.3); background: #fff; }
+        .wv-google svg { width: 20px; height: 20px; }
 
-.barber-btn:hover{
-    background:#1f8a38;
-}
-.admin-btn{
-    display:block;
-    width:100%;
-    text-align:center;
-    padding:12px;
-    background:#0d6efd;
-    color:white;
-    text-decoration:none;
-    border-radius:8px;
-    margin-top:10px;
-    font-weight:bold;
-}
+        .wv-or {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            margin: 22px 0;
+            color: var(--wv-muted);
+            font-size: 14px;
+        }
+        .wv-or::before, .wv-or::after { content: ""; flex: 1; height: 1px; background: var(--wv-line); }
 
-.admin-btn:hover{
-    background:#0b5ed7;
-}
+        .wv-field { margin-bottom: 12px; }
+        .wv-field label { display: block; font-size: 14px; font-weight: 700; margin-bottom: 7px; }
+        .wv-card .wv-field input {
+            width: 100%;
+            height: 50px;
+            padding: 0 16px;
+            margin: 0;
+            font-size: 16px;
+            color: var(--wv-ink);
+            background: #f8f9fc;
+            border: 1.5px solid var(--wv-line);
+            border-radius: 14px;
+            transition: border-color .2s, background .2s, box-shadow .2s;
+        }
+        .wv-card .wv-field input::placeholder { color: #9aa3b5; }
+        .wv-card .wv-field input:focus {
+            outline: none;
+            background: #fff;
+            border-color: var(--wv-blue);
+            box-shadow: 0 0 0 4px rgba(43,89,195,.14);
+        }
+
+        .wv-card .wv-send { background: var(--wv-navy); color: #fff; margin-bottom: 24px; }
+        .wv-card .wv-send:hover { background: var(--wv-navy-2); }
+        .wv-card .wv-verify { background: var(--wv-red); color: #fff; }
+        .wv-card .wv-verify:hover { background: var(--wv-red-dark); box-shadow: 0 10px 22px -10px rgba(229,56,59,.7); }
+
+        .wv-alt {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-top: 26px;
+            padding-top: 22px;
+            border-top: 1px solid var(--wv-line);
+        }
+        .wv-alt a {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            height: 46px;
+            border-radius: 12px;
+            border: 1.5px solid var(--wv-line);
+            color: var(--wv-ink);
+            text-decoration: none;
+            font-size: 14.5px;
+            font-weight: 700;
+            transition: border-color .2s, background .2s;
+        }
+        .wv-alt a:hover { background: #f8f9fc; border-color: #c5cce0; }
+
+        /* ---------- whatsapp ---------- */
+        .wv-wa {
+            position: fixed;
+            right: 20px;
+            bottom: 20px;
+            z-index: 9999;
+            width: 58px;
+            height: 58px;
+            border-radius: 50%;
+            background: #fff;
+            display: grid;
+            place-items: center;
+            box-shadow: 0 10px 26px -6px rgba(0,0,0,.35);
+            transition: transform .2s;
+        }
+        .wv-wa:hover { transform: scale(1.07); }
+        .wv-wa img { width: 38px; height: 38px; display: block; }
+
+        /* ---------- responsive ---------- */
+        @media (max-width: 900px) {
+            .wv-shell { grid-template-columns: 1fr; }
+            .wv-brand { padding: 96px 24px 40px; }
+            .wv-brand-inner { gap: 22px; }
+            .wv-pole { width: 56px; height: 190px; padding: 14px 0; }
+            .wv-pole::before, .wv-pole::after { height: 15px; left: -4px; right: -4px; border-radius: 7px; }
+            .wv-copy h1 { font-size: 36px; margin-bottom: 12px; }
+            .wv-copy p { font-size: 15px; }
+            .wv-form-side { padding: 28px 16px 90px; margin-top: -8px; }
+            .wv-links a, .wv-links span { padding: 8px 11px; font-size: 14px; }
+        }
+        @media (max-width: 420px) {
+            .wv-pole { display: none; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            .wv-stripes, .wv-card { animation: none; }
+        }
     </style>
 </head>
 
-<body>
+<body class="wv">
 
     <!-- NAVBAR -->
-    <nav>
-        <img src="/images/waver.png" alt="Waver Logo" class="logo">
+    <header class="wv-header">
+        <img src="/images/waver.png" alt="Waver Logo" class="wv-logo">
 
-        <ul>
-            <li><a href="/">Home</a></li>
-            <li>Services</li>
-            <li><a href="/login">Login</a></li>
-        </ul>
-    </nav>
+        <div class="wv-links">
+            <a href="/">Home</a>
+            <span>Services</span>
+            <a href="/login" class="wv-current">Login</a>
+        </div>
+    </header>
 
-    <!-- LOGIN BOX -->
-    <div class="login-box">
-        <h1>Login with Email OTP</h1>
-<button id="googleLogin" onclick="window.location='/auth/google'">
-    Continue with Google
-</button>
+    <main class="wv-shell">
 
-<p style="text-align:center;margin:15px 0;font-weight:bold;">
-    OR
-</p>
-        <!-- EMAIL INPUT -->
-        <input type="email" id="email" placeholder="Enter Email">
+        <!-- BRAND SIDE -->
+        <section class="wv-brand" aria-hidden="false">
+            <div class="wv-brand-inner">
+                <div class="wv-pole" aria-hidden="true">
+                    <div class="wv-tube"><div class="wv-stripes"></div></div>
+                </div>
+                <div class="wv-copy">
+                    <h1>Sharp cut.<br>No waiting.</h1>
+                    <p>Pick your service, choose your barber and walk in when it's your turn.</p>
+                </div>
+            </div>
+        </section>
 
-        <button onclick="sendOTP()">Send OTP</button>
+        <!-- LOGIN BOX -->
+        <section class="wv-form-side">
+            <div class="wv-card login-box">
+                <h2>Welcome back</h2>
+                <p class="wv-sub">Sign in to book your next appointment.</p>
 
-        <!-- OTP INPUT -->
-        <input type="text" id="otp" placeholder="Enter OTP">
+                <button id="googleLogin" class="wv-btn wv-google" onclick="window.location='/auth/google'">
+                    <svg viewBox="0 0 48 48" aria-hidden="true">
+                        <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>
+                        <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/>
+                        <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/>
+                        <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/>
+                    </svg>
+                    Continue with Google
+                </button>
 
-        <button onclick="verifyOTP()">Verify OTP</button>
-        <hr style="margin:20px 0;">
+                <div class="wv-or">or sign in with an email code</div>
 
-<a href="/barber-login" class="barber-btn">
-    ✂ Barber Login
-</a>
-<a href="/admin-login" class="admin-btn">
-    🛡️ Admin Login
-</a>
-    </div>
+                <!-- EMAIL INPUT -->
+                <div class="wv-field">
+                    <label for="email">Email address</label>
+                    <input type="email" id="email" placeholder="you@example.com" autocomplete="email">
+                </div>
 
-    
+                <button class="wv-btn wv-send" onclick="sendOTP()">Send code to my email</button>
+
+                <!-- OTP INPUT -->
+                <div class="wv-field">
+                    <label for="otp">Code from your email</label>
+                    <input type="text" id="otp" placeholder="Enter the code" inputmode="numeric" autocomplete="one-time-code">
+                </div>
+
+                <button class="wv-btn wv-verify" onclick="verifyOTP()">Verify and sign in</button>
+
+                <div class="wv-alt">
+                    <a href="/barber-login">✂ Barber login</a>
+                    <a href="/admin-login">🛡️ Admin login</a>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+
 <script type="module">
 
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
@@ -207,19 +476,12 @@ window.verifyOTP = async function () {
 </script>
 
 
-
-
-
 <!-- WhatsApp Floating Button -->
-<a href="https://wa.me/919056937529?text=Hi%20I%20want%20to%20contact%20you"
-   target="_blank"
-   style="position:fixed;bottom:20px;right:20px;z-index:9999;">
-    <img src="https://upload.wikimedia.org/wikipedia/commons/6/6b/WhatsApp.svg"
-         alt="WhatsApp"
-         width="60"
-         height="60">
-         <a href="/service">
+<a class="wv-wa" href="https://wa.me/919056937529?text=Hi%20I%20want%20to%20contact%20you"
+   target="_blank" rel="noopener" aria-label="Chat on WhatsApp">
+    <img src="https://upload.wikimedia.org/wikipedia/commons/6/6b/WhatsApp.svg" alt="WhatsApp">
 </a>
+
 <script type="module" src="/firebase.js"></script>
 </body>
 
