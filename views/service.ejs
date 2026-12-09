@@ -3,196 +3,407 @@
 
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Services - Waver</title>
 
     <link rel="stylesheet" href="/css/style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
 
     <style>
-        .marquee-container {
-    width: 100%;
-    background: #000000;
-    color: #fff;
-    padding: 15px 0;
-    margin-top: 50px;
-    border-top: 1px solid #333;
-    border-bottom: 1px solid #333;
-    font-size: 18px;
-    font-weight: bold;
-    letter-spacing: 1px;
-}
-        body {
+        :root {
+            --wv-red: #e5383b;
+            --wv-red-dark: #c92a2d;
+            --wv-blue: #2b59c3;
+            --wv-bg: #000;
+            --wv-card: #0c0c0e;
+            --wv-line: #222228;
+            --wv-text: #f5f6fa;
+            --wv-muted: #9a9fae;
+        }
+
+        body.wv {
             margin: 0;
-            font-family: Arial, sans-serif;
-            background: #0d0d0d;
-            color: white;
+            min-height: 100vh;
+            background:
+                radial-gradient(50% 40% at 15% 0%, rgba(43,89,195,.16), transparent 70%),
+                radial-gradient(40% 35% at 90% 5%, rgba(229,56,59,.12), transparent 70%),
+                var(--wv-bg);
+            background-repeat: no-repeat;
+            color: var(--wv-text);
+            font-family: "DM Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+            display: block;
         }
+        body.wv *, body.wv *::before, body.wv *::after { box-sizing: border-box; }
 
-        /* NAVBAR */
-        nav {
+        /* ---------- header ---------- */
+        .wv-header {
+            position: sticky;
+            top: 0;
+            z-index: 50;
             display: flex;
-            justify-content: space-between;
             align-items: center;
-            padding: 15px 40px;
-            background: #000;
-            border-bottom: 1px solid #222;
+            justify-content: space-between;
+            padding: 16px clamp(18px, 4vw, 56px) 18px;
+            background: rgba(0,0,0,.78);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
         }
-
-        nav h2 {
-            color: white;
-            font-size: 26px;
-            letter-spacing: 2px;
+        .wv-logo { height: 40px; width: auto; display: block; }
+        .wv-bar { position: absolute; left: 0; right: 0; bottom: 0; height: 4px; overflow: hidden; }
+        .wv-bar::before {
+            content: "";
+            position: absolute;
+            inset: 0 -60px;
+            background: repeating-linear-gradient(-45deg,
+                var(--wv-red) 0 10px, #fff 10px 20px, var(--wv-blue) 20px 30px, #fff 30px 40px);
+            animation: wv-slide 1.6s linear infinite;
         }
+        @keyframes wv-slide { to { transform: translateX(56.57px); } }
 
-        nav ul {
-            display: flex;
-            gap: 25px;
-            list-style: none;
-        }
-
-        nav ul li a,
-        nav ul li {
-            color: white;
-            text-decoration: none;
-            cursor: pointer;
-            font-size: 15px;
-            opacity: 0.8;
-        }
-
-        nav ul li a:hover {
-            opacity: 1;
-        }
-
-        /* CONTAINER */
-        .service-container {
-            max-width: 1100px;
-            margin: 60px auto;
-            padding: 20px;
-        }
-
-        .title {
-            text-align: center;
-            font-size: 36px;
-            margin-bottom: 40px;
-            font-weight: bold;
-        }
-
-        /* GRID */
-        .service-grid {
+        .wv-header .profile-icon {
+            width: 44px;
+            height: 44px;
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-            gap: 25px;
-        }
-
-        /* CARD */
-        .card {
-            background: #141414;
-            border: 1px solid #222;
-            border-radius: 14px;
-            padding: 20px;
-            text-align: center;
-            transition: 0.3s;
-        }
-
-        .card:hover {
-            transform: translateY(-6px);
-            border-color: #444;
-        }
-
-        .card img {
-            width: 100%;
-            height: 180px;
-            object-fit: cover;
-            border-radius: 12px;
-            margin-bottom: 15px;
-        }
-
-        .card h3 {
-            margin: 10px 0;
+            place-items: center;
+            border-radius: 50%;
             font-size: 20px;
-        }
-
-        .card p {
-            color: #aaa;
-            font-size: 14px;
-        }
-
-        .card button {
-            margin-top: 15px;
-            padding: 10px 18px;
-            border: none;
-            background: white;
-            color: black;
-            border-radius: 8px;
             cursor: pointer;
-            font-weight: bold;
+            background: #141418;
+            border: 1.5px solid #2c2c34;
+            transition: border-color .2s, background .2s;
+            user-select: none;
+        }
+        .wv-header .profile-icon:hover { border-color: #55556a; background: #1b1b21; }
+        .wv-header .profile-icon:focus-visible,
+        .wv-svc a:focus-visible, #profilePanel a:focus-visible, #profilePanel button:focus-visible {
+            outline: 3px solid rgba(43,89,195,.7);
+            outline-offset: 2px;
         }
 
-        .card button:hover {
-            background: #ddd;
+        /* ---------- page ---------- */
+        .wv-main { max-width: 1180px; margin: 0 auto; padding: clamp(36px, 6vw, 76px) clamp(18px, 4vw, 40px) 40px; }
+
+        .wv-main h1.title {
+            font-family: "Bricolage Grotesque", "DM Sans", sans-serif;
+            font-weight: 800;
+            font-size: clamp(38px, 6vw, 76px);
+            line-height: 1;
+            letter-spacing: -0.035em;
+            margin: 0 0 14px;
+            text-align: left;
+        }
+        .wv-lead { margin: 0 0 44px; color: var(--wv-muted); font-size: clamp(16px, 1.4vw, 19px); max-width: 44ch; line-height: 1.5; }
+
+        .wv-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 22px;
+        }
+
+        .wv-svc {
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            background: var(--wv-card);
+            border: 1px solid var(--wv-line);
+            border-radius: 22px;
+            transition: transform .3s, border-color .3s;
+        }
+        .wv-svc:hover { transform: translateY(-5px); border-color: #3a3a46; }
+
+        .wv-media { position: relative; overflow: hidden; background: #15151a; }
+        .wv-media img {
+            display: block;
+            width: 100%;
+            height: 220px;
+            object-fit: cover;
+            transition: transform .6s;
+        }
+        .wv-svc:hover .wv-media img { transform: scale(1.05); }
+        .wv-media::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(180deg, rgba(0,0,0,0) 45%, rgba(12,12,14,.92) 100%);
+        }
+
+        .wv-badge {
+            position: absolute;
+            top: 14px;
+            left: 14px;
+            z-index: 2;
+            padding: 6px 12px;
+            border-radius: 999px;
+            font-size: 13px;
+            font-weight: 700;
+            background: rgba(0,0,0,.65);
+            border: 1px solid rgba(255,255,255,.18);
+            backdrop-filter: blur(6px);
+        }
+        .wv-badge.live { background: var(--wv-red); border-color: transparent; color: #fff; }
+
+        .wv-body { padding: 22px 24px 26px; display: flex; flex-direction: column; align-items: flex-start; flex: 1; }
+        .wv-body h3 {
+            font-family: "Bricolage Grotesque", "DM Sans", sans-serif;
+            font-weight: 700;
+            font-size: 26px;
+            letter-spacing: -0.02em;
+            margin: 0 0 8px;
+        }
+        .wv-body p { margin: 0; color: var(--wv-muted); font-size: 15.5px; line-height: 1.5; }
+        .wv-body a { text-decoration: none; margin-top: auto; padding-top: 22px; }
+
+        .wv-svc .wv-book {
+            height: 46px;
+            padding: 0 26px;
+            margin: 0;
+            border: 0;
+            border-radius: 12px;
+            font-family: inherit;
+            font-size: 15px;
+            font-weight: 700;
+            cursor: pointer;
+            background: #fff;
+            color: #000;
+            transition: background .2s, transform .12s, box-shadow .2s;
+        }
+        .wv-svc .wv-book:hover { background: #e9e9ee; }
+        .wv-svc .wv-book:active { transform: scale(.97); }
+        .wv-body > .wv-book { margin-top: auto; }
+        .wv-body > .wv-pad { height: 22px; flex: none; }
+
+        /* featured: the one service that is open */
+        .wv-feature { grid-column: 1 / -1; flex-direction: row; border-color: #3a2326; }
+        .wv-feature .wv-media { flex: 1.15; min-height: 340px; }
+        .wv-feature .wv-media img { height: 100%; position: absolute; inset: 0; }
+        .wv-feature .wv-media::after {
+            background: linear-gradient(90deg, rgba(12,12,14,0) 55%, var(--wv-card) 100%);
+        }
+        .wv-feature .wv-body { flex: 1; justify-content: center; padding: clamp(26px, 4vw, 52px); }
+        .wv-feature .wv-body h3 { font-size: clamp(34px, 4vw, 54px); letter-spacing: -0.03em; margin-bottom: 12px; }
+        .wv-feature .wv-body p { font-size: 18px; max-width: 28ch; }
+        .wv-feature .wv-body a { margin-top: 0; padding-top: 30px; }
+        .wv-feature .wv-book {
+            height: 54px;
+            padding: 0 36px;
+            font-size: 16.5px;
+            background: var(--wv-red);
+            color: #fff;
+        }
+        .wv-feature .wv-book:hover { background: var(--wv-red-dark); box-shadow: 0 12px 28px -10px rgba(229,56,59,.8); }
+
+        /* services that are not open yet */
+        .wv-soon .wv-media img { filter: grayscale(.85) brightness(.75); }
+        .wv-soon .wv-svc-title, .wv-soon h3 { color: #d7d9e2; }
+        .wv-soon .wv-book { background: #1a1a20; color: #9a9fae; }
+        .wv-soon .wv-book:hover { background: #22222a; }
+
+        /* ---------- notice ticker ---------- */
+        .wv-ticker {
+            margin-top: 56px;
+            overflow: hidden;
+            border-top: 1px solid var(--wv-line);
+            border-bottom: 1px solid var(--wv-line);
+            background: #070708;
+            padding: 16px 0;
+        }
+        .wv-track { display: flex; width: max-content; animation: wv-ticker 32s linear infinite; }
+        .wv-track:hover { animation-play-state: paused; }
+        .wv-group { display: flex; flex: none; }
+        .wv-group span { padding-right: 56px; white-space: nowrap; font-size: 17px; font-weight: 700; letter-spacing: .01em; }
+        @keyframes wv-ticker { to { transform: translateX(-50%); } }
+
+        /* ---------- profile panel (opened by toggleProfile) ---------- */
+        #profilePanel {
+            position: fixed;
+            top: 0;
+            right: 0;
+            z-index: 1000;
+            width: min(340px, 88vw);
+            height: 100%;
+            padding: 24px 22px;
+            background: #0b0b0e;
+            border-left: 1px solid #26262e;
+            color: var(--wv-text);
+            overflow-y: auto;
+            transform: translateX(105%);
+            visibility: hidden;
+            transition: transform .35s cubic-bezier(.2,.7,.2,1), visibility 0s linear .35s, box-shadow .35s;
+        }
+        #profilePanel.active {
+            transform: none;
+            visibility: visible;
+            box-shadow: 0 0 0 100vmax rgba(0,0,0,.62);
+            transition: transform .35s cubic-bezier(.2,.7,.2,1), visibility 0s, box-shadow .35s;
+        }
+        #profilePanel .close-profile {
+            width: 40px;
+            height: 40px;
+            margin: 0 0 8px auto;
+            display: grid;
+            place-items: center;
+            border-radius: 50%;
+            border: 1.5px solid #2c2c34;
+            background: #141418;
+            color: #fff;
+            font-size: 18px;
+            cursor: pointer;
+            transition: background .2s;
+        }
+        #profilePanel .close-profile:hover { background: #20202a; }
+        #profilePanel .profile-header { text-align: center; padding: 6px 0 20px; }
+        #profilePanel .profile-avatar-img {
+            width: 92px;
+            height: 92px;
+            border-radius: 50%;
+            object-fit: cover;
+            display: block;
+            margin: 0 auto 16px;
+            border: 3px solid #0b0b0e;
+            box-shadow: 0 0 0 3px var(--wv-red), 0 0 0 6px #0b0b0e, 0 0 0 9px var(--wv-blue);
+            background: #1a1a20;
+        }
+        #profilePanel h2 {
+            font-family: "Bricolage Grotesque", "DM Sans", sans-serif;
+            font-size: 24px;
+            margin: 0 0 4px;
+            letter-spacing: -0.02em;
+        }
+        #profilePanel #userEmail { margin: 0; color: var(--wv-muted); font-size: 14.5px; word-break: break-all; }
+        #profilePanel hr { border: 0; height: 1px; background: #26262e; margin: 8px 0 14px; }
+        #profilePanel > a {
+            display: block;
+            padding: 14px 14px;
+            margin-bottom: 4px;
+            border-radius: 12px;
+            color: var(--wv-text);
+            text-decoration: none;
+            font-size: 16px;
+            font-weight: 500;
+            transition: background .2s;
+        }
+        #profilePanel > a:hover { background: #16161c; }
+        #profilePanel > a[href="/login"] { color: #ff6b6e; margin-top: 10px; }
+
+        /* ---------- responsive ---------- */
+        @media (max-width: 900px) {
+            .wv-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            .wv-feature { flex-direction: column; }
+            .wv-feature .wv-media { min-height: 0; flex: none; }
+            .wv-feature .wv-media img { position: static; height: 260px; }
+            .wv-feature .wv-media::after { background: linear-gradient(180deg, rgba(12,12,14,0) 50%, var(--wv-card) 100%); }
+        }
+        @media (max-width: 600px) {
+            .wv-grid { grid-template-columns: 1fr; gap: 18px; }
+            .wv-media img { height: 200px; }
+            .wv-feature .wv-media img { height: 220px; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            .wv-bar::before, .wv-track { animation: none; }
+            .wv-svc, .wv-media img, #profilePanel { transition: none; }
         }
     </style>
 </head>
 
-<body>
+<body class="wv">
 
     <!-- NAVBAR -->
-    <nav>
-          <img src="/images/waver.png" alt="Waver Logo" class="logo">
+    <header class="wv-header">
+        <img src="/images/waver.png" alt="Waver Logo" class="wv-logo">
 
         <div class="nav-right">
-
-        <span class="profile-icon" onclick="toggleProfile()">
-            👤
-        </span>
-
-    </div>
-    </nav>
+            <span class="profile-icon" role="button" tabindex="0" aria-label="Open profile"
+                  onclick="toggleProfile()"
+                  onkeydown="if(event.key==='Enter'){toggleProfile()}">
+                👤
+            </span>
+        </div>
+        <div class="wv-bar" aria-hidden="true"></div>
+    </header>
 
     <!-- SERVICES -->
-    <div class="service-container">
+    <main class="wv-main service-container">
 
         <h1 class="title">Our Barber Services ✂️</h1>
+        <p class="wv-lead">Pick a service, choose your barber and book your slot.</p>
 
-        <div class="service-grid">
+        <div class="wv-grid service-grid">
 
-            <div class="card">
-                <img src="https://images.unsplash.com/photo-1622296089863-eb7fc530daa8" alt="">
-                <h3>Hair Cut</h3>
-                <p>Sharp fade & modern styles</p>
-                <a href="/barbers">
-    <button>Book Now</button>
-</a>
+            <div class="wv-svc wv-feature">
+                <div class="wv-media">
+                    <img src="https://images.unsplash.com/photo-1622296089863-eb7fc530daa8?auto=format&fit=crop&w=1200&q=80" alt="">
+                    <span class="wv-badge live">Available now</span>
+                </div>
+                <div class="wv-body">
+                    <h3>Hair Cut</h3>
+                    <p>Sharp fade & modern styles</p>
+                    <a href="/barbers">
+                        <button class="wv-book">Book Now</button>
+                    </a>
+                </div>
             </div>
 
-            <div class="card">
-                <img src="https://images.unsplash.com/photo-1621605815971-fbc98d665033" alt="">
-                <h3>Beard Styling</h3>
-                <p>Clean beard shaping & trimming</p>
-                <button>Book Now</button>
+            <div class="wv-svc wv-soon">
+                <div class="wv-media">
+                    <img src="https://images.unsplash.com/photo-1621605815971-fbc98d665033?auto=format&fit=crop&w=800&q=80" alt="">
+                    <span class="wv-badge">Coming soon</span>
+                </div>
+                <div class="wv-body">
+                    <h3>Beard Styling</h3>
+                    <p>Clean beard shaping & trimming</p>
+                    <div class="wv-pad"></div>
+                    <button class="wv-book">Book Now</button>
+                </div>
             </div>
 
-            <div class="card">
-                <img src="https://images.unsplash.com/photo-1559599101-f09722fb4948" alt="">
-                <h3>Hair Spa</h3>
-                <p>Relaxing premium hair care</p>
-                <button>Book Now</button>
+            <div class="wv-svc wv-soon">
+                <div class="wv-media">
+                    <img src="https://images.unsplash.com/photo-1559599101-f09722fb4948?auto=format&fit=crop&w=800&q=80" alt="">
+                    <span class="wv-badge">Coming soon</span>
+                </div>
+                <div class="wv-body">
+                    <h3>Hair Spa</h3>
+                    <p>Relaxing premium hair care</p>
+                    <div class="wv-pad"></div>
+                    <button class="wv-book">Book Now</button>
+                </div>
             </div>
 
-            <div class="card">
-                <img src="https://images.unsplash.com/photo-1519415943484-9fa1873496d4" alt="">
-                <h3>Shaving</h3>
-                <p>Classic clean shave experience</p>
-                <button>Book Now</button>
+            <div class="wv-svc wv-soon">
+                <div class="wv-media">
+                    <img src="https://images.unsplash.com/photo-1519415943484-9fa1873496d4?auto=format&fit=crop&w=800&q=80" alt="">
+                    <span class="wv-badge">Coming soon</span>
+                </div>
+                <div class="wv-body">
+                    <h3>Shaving</h3>
+                    <p>Classic clean shave experience</p>
+                    <div class="wv-pad"></div>
+                    <button class="wv-book">Book Now</button>
+                </div>
             </div>
 
         </div>
-    </div>
+    </main>
+
     <!-- Moving Notice -->
-<div class="marquee-container">
-    <marquee behavior="scroll" direction="left" scrollamount="7">
-        ✂️ ONLY HAIRCUT SERVICES ARE AVAILABLE • REST OF THE SERVICES WILL BE AVAILABLE SOON ✂️
-    </marquee>
-</div>
+    <div class="wv-ticker marquee-container">
+        <div class="wv-track">
+            <div class="wv-group">
+                <span>✂️ Only haircut services are available • Rest of the services will be available soon ✂️</span>
+                <span>✂️ Only haircut services are available • Rest of the services will be available soon ✂️</span>
+                <span>✂️ Only haircut services are available • Rest of the services will be available soon ✂️</span>
+            </div>
+            <div class="wv-group" aria-hidden="true">
+                <span>✂️ Only haircut services are available • Rest of the services will be available soon ✂️</span>
+                <span>✂️ Only haircut services are available • Rest of the services will be available soon ✂️</span>
+                <span>✂️ Only haircut services are available • Rest of the services will be available soon ✂️</span>
+            </div>
+        </div>
+    </div>
+
 <script>
 
 function toggleProfile(){
@@ -205,25 +416,28 @@ function toggleProfile(){
 }
 
 </script>
+
 <!-- Profile Sidebar -->
 <div id="profilePanel" class="profile-panel">
-  <button class="close-profile" onclick="toggleProfile()">
-        ← </button>
+    <button class="close-profile" onclick="toggleProfile()" aria-label="Close profile">✕</button>
+
     <div class="profile-header">
-       <img
-    id="profileAvatar"
-    src="/images/default-user.png"
-    class="profile-avatar-img"
->
+        <img
+            id="profileAvatar"
+            src="/images/default-user.png"
+            class="profile-avatar-img"
+            alt="Profile photo"
+            onerror="this.onerror=null;this.src='/images/default-user.png'"
+        >
 
-<h2 id="userName">Welcome</h2>
+        <h2 id="userName">Welcome</h2>
 
-<p id="userEmail">Loading...</p>
+        <p id="userEmail">Loading...</p>
     </div>
 
     <hr>
 
-   <a href="javascript:void(0)" onclick="bookingHistory()">📜 Booking History</a>
+    <a href="javascript:void(0)" onclick="bookingHistory()">📜 Booking History</a>
 
     <a href="/term">📄 Terms & Conditions</a>
 
@@ -304,7 +518,8 @@ window.bookingHistory = function(){
 
 }
 </script>
-//fcm token
+
+<!-- fcm token -->
 <script type="module" src="/js/firebase.js"></script>
 
 </body>
